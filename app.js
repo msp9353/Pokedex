@@ -9,7 +9,8 @@
     height:$('height'), weight:$('weight'), category:$('category'), generation:$('generation'), abilities:$('abilities'), evs:$('evs'), stats:$('stats'),
     weaknesses:$('weaknesses'), strengths:$('strengths'), evolution:$('evolution'), prev:$('prevButton'), next:$('nextButton'), official:$('officialButton'),
     formPickerWrap:$('formPickerWrap'), formSelector:$('formSelector'), themeToggle:$('themeToggle'),
-    recent:$('recent'), recentList:$('recentList')
+    recent:$('recent'), recentList:$('recentList'),
+    typeChartBtn:$('typeChartBtn'), typeChartModal:$('typeChartModal'), closeTypeChart:$('closeTypeChart')
   };
   let list = [], selected = null, loadingList = null;
   let recentHistory = JSON.parse(localStorage.getItem('recent_pokemon') || '[]');
@@ -54,6 +55,18 @@
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
     els.themeToggle.textContent = isDark ? '☀️' : '🌙';
   });
+
+  if (els.typeChartBtn && els.typeChartModal) {
+    els.typeChartBtn.addEventListener('click', () => {
+      els.typeChartModal.hidden = false;
+    });
+    els.closeTypeChart.addEventListener('click', () => {
+      els.typeChartModal.hidden = true;
+    });
+    els.typeChartModal.addEventListener('click', e => {
+      if (e.target === els.typeChartModal) els.typeChartModal.hidden = true;
+    });
+  }
 
   const aliases = new Map([
     ['mr mime','mr-mime'],['mrmime','mr-mime'],['mime jr','mime-jr'],['mimejr','mime-jr'],['farfetchd','farfetchd'],["farfetch'd",'farfetchd'],
@@ -408,11 +421,17 @@
   els.search.addEventListener('focus', () => els.search.value = '');
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && els.typeChartModal && !els.typeChartModal.hidden) {
+      els.typeChartModal.hidden = true;
+      return;
+    }
     if (e.key === 'Enter' && document.activeElement !== els.search) {
       e.preventDefault();
       els.search.focus();
     }
   });
+
+  
   
   renderRecent();
   setStatus('Ready. Search for a Pokémon by name or number.','success');
